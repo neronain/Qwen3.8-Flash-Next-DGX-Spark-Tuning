@@ -1,0 +1,6 @@
+# local overrides — never commit machine-specific config
+.env
+
+# editor / OS noise
+*.swp
+.DS_Store
