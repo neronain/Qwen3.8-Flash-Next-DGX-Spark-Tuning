@@ -29,13 +29,16 @@ This repo does **not** contain the engine or the weights. It is the thin, reprod
 
 ### The engine image
 
-`tensorfold-qwen38:zig-db28187` is a prebuilt TensorFold image (NVIDIA PyTorch base + compiled FlashNext kernels for `sm_121`). Obtain it one of these ways, then set `IMAGE=` if your tag differs:
+`tensorfold-qwen38:zig-db28187` is a TensorFold image (NVIDIA PyTorch base + compiled FlashNext kernels for `sm_121`, tag = TensorFold version + patches hash). It is built by Mia AI's recipe [`MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold`](https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold): its `./start.sh` runs `scripts/prepare.sh`, which builds the image (and can `docker pull` a matching prebuilt from GHCR). Obtain it by cloning that recipe and running its `./start.sh` once, then set `IMAGE=` here if your tag differs:
 
-- build it from Mia AI's recipe [`MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold`](https://github.com/MiaAI-Lab) (its `scripts/rebuild.sh`), or
-- `docker load` a tarball your deployment provides, or
-- `docker pull` it if your registry hosts it.
+```bash
+git clone https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold.git
+cd Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold && ./scripts/prepare.sh   # builds/pulls the engine image
+```
 
 Check it is there: `docker image inspect tensorfold-qwen38:zig-db28187 >/dev/null && echo ok`.
+
+> The recipe's own `./start.sh` serves its default checkpoint, NVIDIA's FP4 export `nvidia/Qwen3.8-Flash-Next-FP4-Local`. This kit is the thin layer that instead serves the **`azampatti` INT4 build** with the prompt-cache tuning baked in — same engine image, different checkpoint + flags.
 
 ## Quick start
 
@@ -125,7 +128,7 @@ Measured on a GB10 with the defaults above: cold prefill of a 33K-token prompt *
 
 ## Credits
 
-- Engine: [TensorFold](https://github.com/MiaAI-Lab) by Mia AI — the FlashNext kernels and `tensorfold-native serve`.
+- Engine: TensorFold by Mia AI — the FlashNext kernels and `tensorfold-native serve`; built by the recipe [`MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold`](https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold).
 - Weights: `azampatti/Qwen3.8-Flash-Next-125B-A5B-INT4-AutoRound` (Qwen3.8-Flash-Next, AutoRound INT4).
 - This kit packages and documents the serving configuration; it includes neither the engine nor the weights.
 
