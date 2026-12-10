@@ -33,10 +33,14 @@ This repo does **not** contain the engine or the weights. It is the thin, reprod
 
 ```bash
 git clone https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold.git
-cd Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold && ./scripts/prepare.sh   # builds/pulls the engine image
+cd Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold
+git checkout 4238157bcddc62d38cdab876be2eea94c8cca8aa   # pinned: the recipe these flags were validated against
+./scripts/prepare.sh                                    # builds/pulls the engine image
 ```
 
 Check it is there: `docker image inspect tensorfold-qwen38:zig-db28187 >/dev/null && echo ok`.
+
+> **Pinned recipe commit:** [`4238157`](https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold/commit/4238157bcddc62d38cdab876be2eea94c8cca8aa) — `main` as of 2026-11-30 (past the `v0.6.0` tag), the state these flags were validated against. The image tag's `db28187` is the TensorFold engine source ref baked into the build, not the recipe commit — pin the recipe commit above for a reproducible image, and keep `IMAGE=` pointed at whatever tag `prepare.sh` produces.
 
 > The recipe's own `./start.sh` serves its default checkpoint, NVIDIA's FP4 export `nvidia/Qwen3.8-Flash-Next-FP4-Local`. This kit is the thin layer that instead serves the **`azampatti` INT4 build** with the prompt-cache tuning baked in — same engine image, different checkpoint + flags.
 
